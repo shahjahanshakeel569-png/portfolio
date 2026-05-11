@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shahjahan — Flutter Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --cyan: #00f5d4;
+            --pink: #ff2d78;
+            --yellow: #ffd60a;
+            --bg: #060610;
+            --surface: #0d0d1e;
+            --text: #e8e8f0;
+            --muted: #6b6b8a;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ── Custom Cursor ── */
+        #cursor {
+            position: fixed; width: 12px; height: 12px;
+            background: var(--cyan); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+        #cursor-ring {
+            position: fixed; width: 40px; height: 40px;
+            border: 1.5px solid var(--cyan); border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.15s ease;
+            opacity: 0.5;
+        }
+
+        /* ── Starfield ── */
+        #starfield { position: fixed; inset: 0; z-index: -2; }
+
+        /* ── Noise overlay ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            pointer-events: none;
+        }
+
+        /* ── Navigation ── */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 24px 6%;
+            background: linear-gradient(to bottom, rgba(6,6,16,0.95), transparent);
+        }
+        .nav-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem; color: var(--cyan);
+            letter-spacing: 2px;
+        }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); text-decoration: none;
+            transition: color 0.3s; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 1px; background: var(--cyan);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover { color: var(--cyan); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 120px 6% 80px;
+            gap: 60px;
+            position: relative;
+        }
+
+        .hero-left { z-index: 1; }
+
+        .hero-eyebrow {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem; letter-spacing: 5px; text-transform: uppercase;
+            color: var(--cyan); margin-bottom: 24px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .hero-eyebrow::before {
+            content: ''; display: block; width: 40px; height: 1px; background: var(--cyan);
+        }
+
+        .hero-name {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(4rem, 8vw, 7rem);
+            line-height: 1;
+            background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .hero-title-line {
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            font-weight: 800;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 32px;
+        }
+
+        .hero-desc {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem; line-height: 2;
+            color: #8888aa; max-width: 440px;
+            margin-bottom: 50px;
+        }
+
+        .hero-desc span { color: var(--cyan); }
+
+        .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+        .btn-main {
+            position: relative; overflow: hidden;
+            padding: 16px 44px; border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;
+            text-decoration: none; border: none; cursor: none;
+            transition: transform 0.3s;
+        }
+        .btn-main:hover { transform: translateY(-3px); }
+
+        .btn-primary {
+            background: var(--cyan); color: #000;
+            box-shadow: 0 0 40px rgba(0,245,212,0.3);
+        }
+        .btn-primary::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+        .btn-primary:hover::after { transform: translateX(100%); }
+
+        .btn-outline {
+            background: transparent; color: var(--text);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        /* Hero Right — animated visual */
+        .hero-right {
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        .orb-wrap {
+            position: relative; width: 380px; height: 380px;
+        }
+
+        .orb-ring {
+            position: absolute; inset: 0; border-radius: 50%;
+            border: 1px solid transparent;
+            animation: spin 8s linear infinite;
+        }
+        .orb-ring:nth-child(1) { border-color: rgba(0,245,212,0.25); }
+        .orb-ring:nth-child(2) {
+            inset: 20px; border-color: rgba(255,45,120,0.2);
+            animation-direction: reverse; animation-duration: 12s;
+        }
+        .orb-ring:nth-child(3) {
+            inset: 50px; border-color: rgba(255,214,10,0.15);
+            animation-duration: 6s;
+        }
+
+        /* Dashes on rings */
+        .orb-ring:nth-child(1)::before, .orb-ring:nth-child(2)::before {
+            content: ''; position: absolute; width: 8px; height: 8px;
+            border-radius: 50%; top: -4px; left: 50%;
+            transform: translateX(-50%);
+        }
+        .orb-ring:nth-child(1)::before { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+        .orb-ring:nth-child(2)::before { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+
+        .orb-core {
+            position: absolute; inset: 80px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #1a1a3e, #060610);
+            border: 1px solid rgba(0,245,212,0.1);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            gap: 12px;
+        }
+
+        .tech-badge {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+            padding: 6px 14px; border-radius: 2px;
+            background: rgba(0,245,212,0.06);
+            border: 1px solid rgba(0,245,212,0.2); color: var(--cyan);
+            animation: float 3s ease-in-out infinite;
+        }
+        .tech-badge:nth-child(2) { animation-delay: 0.5s; border-color: rgba(255,45,120,0.25); color: var(--pink); background: rgba(255,45,120,0.05); }
+        .tech-badge:nth-child(3) { animation-delay: 1s; border-color: rgba(255,214,10,0.25); color: var(--yellow); background: rgba(255,214,10,0.05); }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        /* ── Scrolling ticker ── */
+        .ticker {
+            width: 100%; overflow: hidden;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 18px 0;
+            background: rgba(0,245,212,0.02);
+        }
+        .ticker-inner {
+            display: flex; white-space: nowrap;
+            animation: ticker 20s linear infinite;
+        }
+        .ticker-item {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--muted); padding: 0 40px;
+        }
+        .ticker-item span { color: var(--cyan); margin-right: 8px; }
+        @keyframes ticker { to { transform: translateX(-50%); } }
+
+        /* ── Section Base ── */
+        section { padding: 120px 6%; }
+
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem; letter-spacing: 5px; text-transform: uppercase;
+            color: var(--pink); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--pink); }
+
+        .section-h {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 800; line-height: 1.1;
+            margin-bottom: 64px;
+        }
+
+        /* ── About ── */
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 80px; align-items: center;
+        }
+
+        .about-text p {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem; line-height: 2.2;
+            color: #8888aa; margin-bottom: 24px;
+        }
+        .about-text p strong { color: var(--text); }
+
+        .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+
+        .stat-card {
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            background: var(--surface);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+        .stat-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+
+        .stat-num {
+            font-size: 2.5rem; font-weight: 800;
+            color: var(--cyan); line-height: 1;
+            margin-bottom: 6px;
+        }
+        .stat-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 3px;
+            text-transform: uppercase; color: var(--muted);
+        }
+
+        .skills-visual { position: relative; }
+
+        .skill-bar-item { margin-bottom: 28px; }
+        .skill-bar-top {
+            display: flex; justify-content: space-between;
+            margin-bottom: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem; letter-spacing: 2px;
+        }
+        .skill-bar-name { color: var(--text); text-transform: uppercase; }
+        .skill-bar-pct { color: var(--cyan); }
+
+        .skill-bar-track {
+            height: 3px; background: rgba(255,255,255,0.05);
+            border-radius: 2px; overflow: hidden;
+        }
+        .skill-bar-fill {
+            height: 100%; border-radius: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .skill-bar-fill.animate { transform: scaleX(1); }
+
+        /* ── Services ── */
+        .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+
+        .service-card {
+            background: var(--surface); padding: 48px 40px;
+            position: relative; overflow: hidden;
+            transition: background 0.3s;
+            cursor: none;
+        }
+        .service-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(0,245,212,0.04), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .service-card:hover::before { opacity: 1; }
+        .service-card:hover { background: #111128; }
+
+        .service-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem; color: var(--muted);
+            letter-spacing: 3px; margin-bottom: 28px;
+        }
+        .service-icon {
+            font-size: 2rem; margin-bottom: 20px;
+            display: block;
+        }
+        .service-title {
+            font-size: 1.4rem; font-weight: 800;
+            margin-bottom: 16px; color: var(--text);
+            transition: color 0.3s;
+        }
+        .service-card:hover .service-title { color: var(--cyan); }
+        .service-desc {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.78rem; line-height: 1.9;
+            color: var(--muted);
+        }
+
+        .service-corner {
+            position: absolute; bottom: 0; right: 0;
+            width: 60px; height: 60px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            transition: border-color 0.3s, width 0.3s, height 0.3s;
+        }
+        .service-card:hover .service-corner {
+            width: 80px; height: 80px;
+            border-color: var(--cyan);
+        }
+
+        /* ── Project ── */
+        .project-feature {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 0; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; overflow: hidden;
+        }
+
+        .project-visual {
+            background: linear-gradient(135deg, #0d0d2e 0%, #1a0a2e 100%);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 400px; position: relative; overflow: hidden;
+            padding: 60px;
+        }
+
+        .project-visual::before {
+            content: ''; position: absolute; inset: -50%;
+            background: conic-gradient(from 0deg, transparent 80%, rgba(0,245,212,0.08) 90%, transparent 100%);
+            animation: spin 8s linear infinite;
+        }
+
+        .atm-mockup {
+            position: relative; z-index: 1;
+            width: 180px; background: #111;
+            border-radius: 16px; padding: 20px;
+            border: 1px solid rgba(0,245,212,0.2);
+            box-shadow: 0 0 60px rgba(0,245,212,0.1), 0 0 120px rgba(0,245,212,0.05);
+        }
+        .atm-screen {
+            background: #0a2a1a; border-radius: 8px; padding: 16px;
+            margin-bottom: 16px; border: 1px solid rgba(0,245,212,0.15);
+        }
+        .atm-screen-line {
+            height: 6px; border-radius: 3px; margin-bottom: 8px;
+            background: rgba(0,245,212,0.3);
+        }
+        .atm-screen-line:nth-child(2) { width: 70%; opacity: 0.5; }
+        .atm-screen-line:nth-child(3) { width: 85%; opacity: 0.3; }
+        .atm-amount {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem; color: var(--cyan);
+            text-align: center; margin-top: 8px;
+        }
+        .atm-btns {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+        .atm-btn {
+            height: 28px; border-radius: 4px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .atm-btn.green { background: rgba(0,245,212,0.15); border-color: rgba(0,245,212,0.3); }
+
+        .project-info {
+            padding: 64px 56px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .project-tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--cyan); margin-bottom: 20px;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .project-tag::before { content: '◆'; font-size: 0.5rem; }
+
+        .project-title {
+            font-size: 2.2rem; font-weight: 800;
+            line-height: 1.2; margin-bottom: 24px;
+        }
+
+        .project-desc {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.78rem; line-height: 2;
+            color: var(--muted); margin-bottom: 36px;
+        }
+
+        .tech-stack { display: flex; gap: 10px; flex-wrap: wrap; }
+        .tech-tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+            padding: 6px 14px; border-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--muted); transition: all 0.3s;
+        }
+        .tech-tag:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        /* ── Contact ── */
+        .contact-wrap {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 100px; align-items: start;
+        }
+
+        .contact-info .big-text {
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 800; line-height: 1.3;
+            margin-bottom: 32px;
+        }
+        .contact-info .big-text em {
+            font-style: italic; font-family: 'Playfair Display', serif;
+            color: var(--cyan);
+        }
+
+        .contact-detail {
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 20px; padding: 18px;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 6px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem; color: var(--muted);
+            transition: border-color 0.3s;
+        }
+        .contact-detail:hover { border-color: rgba(0,245,212,0.2); }
+        .contact-detail i { color: var(--cyan); width: 16px; }
+
+        .form-field { margin-bottom: 20px; }
+
+        .form-input {
+            width: 100%; padding: 18px 20px;
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 6px; color: var(--text);
+            font-family: 'Space Mono', monospace; font-size: 0.78rem;
+            outline: none; transition: border-color 0.3s;
+            resize: none;
+        }
+        .form-input::placeholder { color: var(--muted); }
+        .form-input:focus { border-color: var(--cyan); }
+        .form-label {
+            display: block; margin-bottom: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .form-submit {
+            width: 100%; padding: 20px;
+            background: transparent;
+            border: 1px solid var(--cyan); color: var(--cyan);
+            font-family: 'Syne', sans-serif; font-size: 0.9rem;
+            font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+            border-radius: 6px; cursor: none;
+            position: relative; overflow: hidden;
+            transition: color 0.3s;
+        }
+        .form-submit::before {
+            content: ''; position: absolute; inset: 0;
+            background: var(--cyan); transform: scaleX(0); transform-origin: left;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .form-submit:hover::before { transform: scaleX(1); }
+        .form-submit:hover { color: #000; }
+        .form-submit span { position: relative; z-index: 1; }
+
+        /* ── Socials ── */
+        .socials-strip {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 40px 6%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .social-links { display: flex; gap: 20px; }
+        .social-link {
+            width: 44px; height: 44px; border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex; justify-content: center; align-items: center;
+            color: var(--muted); text-decoration: none; font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .social-link:hover {
+            border-color: var(--cyan); color: var(--cyan);
+            background: rgba(0,245,212,0.05);
+            transform: translateY(-3px);
+        }
+
+        .footer-copy {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 2px;
+            color: var(--muted);
+        }
+
+        /* ── Scroll Indicator ── */
+        .scroll-hint {
+            position: absolute; bottom: 40px; left: 6%;
+            display: flex; align-items: center; gap: 12px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 3px; color: var(--muted);
+        }
+        .scroll-line {
+            width: 40px; height: 1px; background: var(--muted);
+            position: relative; overflow: hidden;
+        }
+        .scroll-line::after {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%; background: var(--cyan);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+        @keyframes scrollLine { to { left: 100%; } }
+
+        /* ── Animations ── */
+        .fade-up {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; text-align: center; padding-top: 100px; }
+            .hero-eyebrow { justify-content: center; }
+            .hero-desc { margin: 0 auto 40px; }
+            .btn-row { justify-content: center; }
+            .about-grid, .contact-wrap, .project-feature { grid-template-columns: 1fr; }
+            .services-grid { grid-template-columns: 1fr; }
+            .orb-wrap { width: 280px; height: 280px; }
+            nav { padding: 20px 5%; }
+            .nav-links { gap: 24px; }
+            .hero-right { display: none; }
+        }
+
+        /* ── Highlight Accents ── */
+        .accent-cyan { color: var(--cyan); }
+        .accent-pink { color: var(--pink); }
+        .accent-yellow { color: var(--yellow); }
+
+        .divider-line {
+            width: 100%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+    <canvas id="starfield"></canvas>
+
+    <!-- NAV -->
+    <nav>
+        <div class="nav-logo">SJ/</div>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#projects">Work</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="hero-left fade-up">
+            <div class="hero-eyebrow">Available for freelance</div>
+            <h1 class="hero-name">Shahjahan</h1>
+            <div class="hero-title-line">Flutter &nbsp;·&nbsp; C++ &nbsp;·&nbsp; UI/UX</div>
+            <p class="hero-desc">
+                CS student at <span>UET Taxila</span> crafting<br>
+                cross-platform mobile apps that feel<br>
+                fast, beautiful, and effortless.
+            </p>
+            <div class="btn-row">
+                <a href="my_cv.pdf" download="Shahjahan_CV.pdf" class="btn-main btn-primary">Download CV</a>
+                <a href="https://wa.me/923106510779?text=Hi%20Shahjahan,%20I%20want%20to%20hire%20you!" target="_blank" class="btn-main btn-outline">Hire Me →</a>
+            </div>
+        </div>
+        <div class="hero-right fade-up" style="transition-delay:0.2s">
+            <div class="orb-wrap">
+                <div class="orb-ring"></div>
+                <div class="orb-ring"></div>
+                <div class="orb-ring"></div>
+                <div class="orb-core">
+                    <div class="tech-badge">Flutter</div>
+                    <div class="tech-badge">C++ / OOP</div>
+                    <div class="tech-badge">UI/UX</div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-hint">
+            <div class="scroll-line"></div>
+            scroll
+        </div>
+    </header>
+
+    <!-- TICKER -->
+    <div class="ticker">
+        <div class="ticker-inner">
+            <span class="ticker-item"><span>✦</span>Flutter Developer</span>
+            <span class="ticker-item"><span>✦</span>Cross-Platform Apps</span>
+            <span class="ticker-item"><span>✦</span>C++ & OOP Expert</span>
+            <span class="ticker-item"><span>✦</span>UI/UX Design</span>
+            <span class="ticker-item"><span>✦</span>UET Taxila</span>
+            <span class="ticker-item"><span>✦</span>Available for Hire</span>
+            <span class="ticker-item"><span>✦</span>Flutter Developer</span>
+            <span class="ticker-item"><span>✦</span>Cross-Platform Apps</span>
+            <span class="ticker-item"><span>✦</span>C++ & OOP Expert</span>
+            <span class="ticker-item"><span>✦</span>UI/UX Design</span>
+            <span class="ticker-item"><span>✦</span>UET Taxila</span>
+            <span class="ticker-item"><span>✦</span>Available for Hire</span>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <div class="section-label">About</div>
+        <h2 class="section-h fade-up">Who I am<br><span class="accent-cyan">& what I build</span></h2>
+        <div class="about-grid">
+            <div class="about-text fade-up">
+                <p>I'm a <strong>Computer Science student at UET Taxila</strong>, blending rigorous academic foundations with hands-on product development. I believe software should be invisible — so seamless it just works.</p>
+                <p>My craft is building <strong>Flutter applications</strong> that run identically on Android, iOS, and Web — pixel-perfect, performant, and maintainable. I don't ship code; I ship experiences.</p>
+                <div class="stat-row">
+                    <div class="stat-card fade-up">
+                        <div class="stat-num">3+</div>
+                        <div class="stat-label">Years Coding</div>
+                    </div>
+                    <div class="stat-card fade-up" style="transition-delay:0.1s">
+                        <div class="stat-num">10+</div>
+                        <div class="stat-label">Projects Built</div>
+                    </div>
+                    <div class="stat-card fade-up" style="transition-delay:0.2s">
+                        <div class="stat-num">3</div>
+                        <div class="stat-label">Platforms</div>
+                    </div>
+                    <div class="stat-card fade-up" style="transition-delay:0.3s">
+                        <div class="stat-num">∞</div>
+                        <div class="stat-label">Curiosity</div>
+                    </div>
+                </div>
+            </div>
+            <div class="skills-visual fade-up" style="transition-delay:0.2s">
+                <div class="skill-bar-item">
+                    <div class="skill-bar-top"><span class="skill-bar-name">Flutter / Dart</span><span class="skill-bar-pct">90%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.9"></div></div>
+                </div>
+                <div class="skill-bar-item">
+                    <div class="skill-bar-top"><span class="skill-bar-name">C++ / OOP</span><span class="skill-bar-pct">85%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.85"></div></div>
+                </div>
+                <div class="skill-bar-item">
+                    <div class="skill-bar-top"><span class="skill-bar-name">UI/UX (Canva)</span><span class="skill-bar-pct">80%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.8"></div></div>
+                </div>
+                <div class="skill-bar-item">
+                    <div class="skill-bar-top"><span class="skill-bar-name">System Architecture</span><span class="skill-bar-pct">75%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.75"></div></div>
+                </div>
+                <div class="skill-bar-item">
+                    <div class="skill-bar-top"><span class="skill-bar-name">Mobile Dev (iOS/Android)</span><span class="skill-bar-pct">88%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.88"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- SERVICES -->
+    <section id="services">
+        <div class="section-label">Services</div>
+        <h2 class="section-h fade-up">What I<br><span class="accent-pink">do for you</span></h2>
+        <div class="services-grid">
+            <div class="service-card fade-up">
+                <div class="service-num">01</div>
+                <span class="service-icon">📱</span>
+                <div class="service-title">Flutter Mobile Apps</div>
+                <p class="service-desc">Build cross-platform apps that feel native on Android, iOS, and Web. Clean architecture, smooth animations, optimized performance.</p>
+                <div class="service-corner"></div>
+            </div>
+            <div class="service-card fade-up" style="transition-delay:0.1s">
+                <div class="service-num">02</div>
+                <span class="service-icon">💻</span>
+                <div class="service-title">C++ Development</div>
+                <p class="service-desc">High-performance systems and applications using Object Oriented Programming principles. From algorithms to data-heavy backends.</p>
+                <div class="service-corner"></div>
+            </div>
+            <div class="service-card fade-up" style="transition-delay:0.15s">
+                <div class="service-num">03</div>
+                <span class="service-icon">🎨</span>
+                <div class="service-title">UI/UX Design</div>
+                <p class="service-desc">Craft visually compelling interfaces that users love. Prototyping and polished design assets using Canva and design systems.</p>
+                <div class="service-corner"></div>
+            </div>
+            <div class="service-card fade-up" style="transition-delay:0.2s">
+                <div class="service-num">04</div>
+                <span class="service-icon">🔧</span>
+                <div class="service-title">System Architecture</div>
+                <p class="service-desc">Design scalable, maintainable software systems. From DLD-level logic to full app architecture that grows with your needs.</p>
+                <div class="service-corner"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- PROJECT -->
+    <section id="projects">
+        <div class="section-label">Featured Work</div>
+        <h2 class="section-h fade-up">Built with<br><span class="accent-yellow">precision</span></h2>
+        <div class="project-feature fade-up">
+            <div class="project-visual">
+                <div class="atm-mockup">
+                    <div class="atm-screen">
+                        <div class="atm-screen-line"></div>
+                        <div class="atm-screen-line"></div>
+                        <div class="atm-screen-line"></div>
+                        <div class="atm-amount">PKR 50,000</div>
+                    </div>
+                    <div class="atm-btns">
+                        <div class="atm-btn"></div>
+                        <div class="atm-btn"></div>
+                        <div class="atm-btn"></div>
+                        <div class="atm-btn"></div>
+                        <div class="atm-btn green"></div>
+                        <div class="atm-btn"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="project-info">
+                <div class="project-tag">C++ · OOP · Console App</div>
+                <h3 class="project-title">ATM & Bank<br>Management System</h3>
+                <p class="project-desc">A robust banking application built from scratch with C++. Handles secure transactions, account management, and banking logic with enterprise-grade data security patterns and OOP architecture.</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">C++</span>
+                    <span class="tech-tag">OOP</span>
+                    <span class="tech-tag">Data Structures</span>
+                    <span class="tech-tag">Encryption Logic</span>
+                    <span class="tech-tag">File I/O</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <div class="contact-wrap">
+            <div class="contact-info fade-up">
+                <div class="section-label">Contact</div>
+                <div class="big-text">Let's build something <em>remarkable</em> together.</div>
+                <div class="contact-detail">
+                    <i class="fab fa-whatsapp"></i>
+                    +92 310 651 0779
+                </div>
+                <div class="contact-detail">
+                    <i class="fas fa-envelope"></i>
+                    shahjahanshakeel569@gmail.com
+                </div>
+                <div class="contact-detail">
+                    <i class="fas fa-map-marker-alt"></i>
+                    UET Taxila, Pakistan
+                </div>
+            </div>
+            <div class="fade-up" style="transition-delay:0.2s">
+                <form id="contactForm">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                        <div class="form-field">
+                            <label class="form-label">Name</label>
+                            <input type="text" id="name" class="form-input" placeholder="Your name" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" id="phone" class="form-input" placeholder="0310...">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="email" class="form-input" placeholder="your@email.com">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Message</label>
+                        <textarea id="message" class="form-input" rows="5" placeholder="Tell me about your project..." required></textarea>
+                    </div>
+                    <button type="submit" class="form-submit"><span>Send via WhatsApp →</span></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <div class="socials-strip">
+        <div class="social-links">
+            <a href="https://www.instagram.com/muh.ammadshahjahan" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="https://github.com/Shahjahan-Shakeel" target="_blank" class="social-link"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/shahjahan-shakeel-847a2b3a8" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>
+            <a href="mailto:shahjahanshakeel569@gmail.com" class="social-link"><i class="fas fa-envelope"></i></a>
+        </div>
+        <div class="footer-copy">© 2025 Shahjahan Shakeel — All rights reserved</div>
+    </div>
+
+    <script>
+        // ── Cursor
+        const cur = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        let mx=0,my=0,rx=0,ry=0;
+        document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+        function animRing() {
+            rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+            ring.style.left=rx+'px'; ring.style.top=ry+'px';
+            requestAnimationFrame(animRing);
+        }
+        animRing();
+        document.querySelectorAll('a,button,.service-card,.stat-card').forEach(el => {
+            el.addEventListener('mouseenter', () => { ring.style.transform='translate(-50%,-50%) scale(1.8)'; ring.style.opacity='0.8'; });
+            el.addEventListener('mouseleave', () => { ring.style.transform='translate(-50%,-50%) scale(1)'; ring.style.opacity='0.5'; });
+        });
+
+        // ── Starfield
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let W, H, stars=[];
+
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+        function initStars() {
+            stars = [];
+            for(let i=0;i<180;i++) {
+                stars.push({
+                    x: Math.random()*W, y: Math.random()*H,
+                    r: Math.random()*1.2+0.2,
+                    o: Math.random(),
+                    s: (Math.random()-0.5)*0.15,
+                    twinkle: Math.random()*Math.PI*2,
+                    twinkleSpeed: 0.02+Math.random()*0.04
+                });
+            }
+        }
+        initStars();
+
+        // Floating particles
+        let particles = [];
+        for(let i=0;i<30;i++) {
+            particles.push({
+                x: Math.random()*W, y: Math.random()*H,
+                vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+                r: Math.random()*1.5+0.5,
+                color: Math.random()>0.5 ? '0,245,212' : '255,45,120'
+            });
+        }
+
+        function drawStars() {
+            ctx.clearRect(0,0,W,H);
+            stars.forEach(s => {
+                s.twinkle += s.twinkleSpeed;
+                const alpha = 0.2 + 0.6 * (0.5 + 0.5*Math.sin(s.twinkle));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+                ctx.fill();
+            });
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0||p.x>W) p.vx*=-1;
+                if(p.y<0||p.y>H) p.vy*=-1;
+                ctx.beginPath();
+                ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+                ctx.fillStyle=`rgba(${p.color},0.25)`;
+                ctx.fill();
+            });
+            // Lines between close particles
+            for(let i=0;i<particles.length;i++) {
+                for(let j=i+1;j<particles.length;j++) {
+                    const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+                    const dist=Math.sqrt(dx*dx+dy*dy);
+                    if(dist<120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x,particles[i].y);
+                        ctx.lineTo(particles[j].x,particles[j].y);
+                        ctx.strokeStyle=`rgba(0,245,212,${0.08*(1-dist/120)})`;
+                        ctx.lineWidth=0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+
+        // ── Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+        // ── Skill bar observer
+        const skillObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.querySelectorAll('.skill-bar-fill').forEach((bar, i) => {
+                        setTimeout(() => bar.classList.add('animate'), i * 150);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.skills-visual').forEach(el => skillObserver.observe(el));
+
+        // ── Form
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const msg = document.getElementById('message').value;
+            const text = `Name: ${name}%0APhone: ${phone}%0AMessage: ${msg}`;
+            window.open(`https://wa.me/923106510779?text=${text}`, '_blank');
+        });
+
+        // Trigger hero fades
+        setTimeout(() => {
+            document.querySelectorAll('.hero .fade-up').forEach(el => el.classList.add('visible'));
+        }, 100);
+    </script>
+</body>
+</html>
